@@ -1,0 +1,36 @@
+# NazriYab — front controller for Apache/cPanel deployments.
+# Static Next.js export files are served directly; /api/v1/* goes to PHP.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block access to hidden files (except .well-known)
+    RewriteRule (^|/)\.(?!well-known) - [F]
+
+    RewriteRule ^api/v1(/.*)?$ index.php [L,QSA]
+    RewriteRule ^setup\.php$ - [L]
+
+    # Serve existing static files/directories as-is
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Fallback for client-side routes
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "geolocation=(self)"
+</IfModule>
+
+<FilesMatch "\.(env|ini|log|sql|md|json|lock)$">
+    Require all denied
+</FilesMatch>
+
+AddDefaultCharset UTF-8

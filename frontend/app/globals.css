@@ -1,0 +1,216 @@
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: 250 246 238;
+  --surface: 255 255 255;
+  --surface-2: 244 239 229;
+  --ink: 24 33 30;
+  --muted: 112 112 104;
+  --line: 231 224 211;
+  --brand: 17 94 89;
+  --brand-strong: 10 73 69;
+  --brand-soft: 226 241 236;
+  --accent: 214 144 37;
+  --accent-soft: 250 235 208;
+  --radius: 1.5rem;
+}
+
+.dark {
+  --canvas: 9 15 14;
+  --surface: 17 25 23;
+  --surface-2: 24 34 31;
+  --ink: 244 239 229;
+  --muted: 166 160 150;
+  --line: 40 52 47;
+  --brand: 72 198 168;
+  --brand-strong: 116 222 193;
+  --brand-soft: 18 52 45;
+  --accent: 240 185 90;
+  --accent-soft: 52 42 24;
+}
+
+* {
+  border-color: rgb(var(--line));
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  font-feature-settings: "ss01" on, "ss02" on;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(var(--brand) / 0.22);
+  color: rgb(var(--ink));
+}
+
+@layer base {
+  h1, h2, h3, h4 {
+    @apply font-bold tracking-tight;
+  }
+
+  p {
+    @apply leading-8;
+  }
+
+  input, select, textarea {
+    @apply bg-surface text-ink;
+  }
+
+  :focus-visible {
+    outline: none;
+    @apply ring-2 ring-brand/50 ring-offset-2 ring-offset-canvas;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8;
+  }
+
+  .glass {
+    background: rgb(var(--surface) / 0.72);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgb(var(--line) / 0.8);
+  }
+
+  .card {
+    @apply rounded-3xl border border-line/80 bg-surface shadow-soft;
+  }
+
+  .hairline {
+    @apply border-line/70;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface/70 px-3 py-1.5 text-xs font-medium text-muted;
+  }
+
+  .pattern-grid {
+    background-image:
+      linear-gradient(rgb(var(--line) / 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--line) / 0.55) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 75%);
+  }
+
+  .input-base {
+    @apply w-full rounded-2xl border border-line/90 bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/15;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .shadow-inset-hairline {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  }
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+}
+
+/* Leaflet is styled to match the design system */
+.leaflet-container {
+  font-family: inherit;
+  background: rgb(var(--surface-2));
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  opacity: 0.55;
+  background: rgb(var(--surface) / 0.65) !important;
+  color: rgb(var(--muted)) !important;
+  backdrop-filter: blur(6px);
+  padding: 2px 6px !important;
+  border-radius: 6px 0 0 0;
+}
+
+.leaflet-control-attribution a {
+  color: inherit !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgb(var(--surface)) !important;
+  color: rgb(var(--ink)) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45) !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-size: 12px;
+}
+
+.leaflet-bar {
+  border: 1px solid rgb(var(--line)) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.leaflet-bar a {
+  background: rgb(var(--surface)) !important;
+  color: rgb(var(--ink)) !important;
+  border-bottom-color: rgb(var(--line)) !important;
+}
+
+.nz-marker {
+  background: transparent;
+  border: 0;
+}
+
+.nz-marker__pin {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px 14px 14px 4px;
+  transform: rotate(-45deg);
+  background: linear-gradient(145deg, rgb(var(--brand)), rgb(var(--brand-strong)));
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.55);
+  border: 2px solid rgb(var(--surface));
+}
+
+.nz-marker__pin span {
+  transform: rotate(45deg);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.nz-marker--accent .nz-marker__pin {
+  background: linear-gradient(145deg, rgb(var(--accent)), #b9791b);
+}
+
+.leaflet-marker-icon:focus-visible {
+  outline: none;
+}

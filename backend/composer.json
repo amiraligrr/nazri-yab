@@ -1,0 +1,32 @@
+{
+  "name": "nazriyab/backend",
+  "description": "NazriYab REST API (PHP 8.2+, no runtime framework)",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2",
+    "ext-pdo": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-fileinfo": "*",
+    "ext-openssl": "*",
+    "ext-gd": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "NazriYab\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "NazriYab\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true
+  }
+}
