@@ -36,7 +36,11 @@ const donationStatus = {
 export default function SupportPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const { data: settings } = useApi<PublicSettings>("/settings", { auth: "none" });
-  const { data: productsData } = useApi<{ products: DonationProduct[]; enabled: boolean }>("/donation-products", { auth: "none" });
+  const [store, setStore] = useState<"myket" | "bazaar">("myket");
+  const { data: productsData } = useApi<{ products: DonationProduct[]; stores: Record<string, { enabled: boolean }> }>(
+    `/donation-products?store=${store}`,
+    { auth: "none" },
+  );
   const { data: supportersData } = useApi<{ supporters: Supporter[]; totals: { donors: number; public_total_toman: number } }>(
     "/supporters",
     { auth: "none" },
@@ -60,7 +64,10 @@ export default function SupportPage() {
     setLoggedIn(Boolean(getUserToken()));
   }, []);
 
-  const androidUrl = settings?.brand.android_url?.trim() || "";
+  const androidUrl =
+    (store === "myket" ? settings?.brand.android_url : settings?.brand.android_url_bazaar)?.trim() || "";
+  const storeLabel = store === "myket" ? "مایکت" : "بازار";
+  const storeEnabled = productsData?.stores?.[store]?.enabled ?? false;
   const products = productsData?.products ?? [];
   const supporters = supportersData?.supporters ?? [];
   const totals = supportersData?.totals;
@@ -127,8 +134,29 @@ export default function SupportPage() {
         <section className="card p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">حمایت مالی</h2>
-            <Badge className="bg-brand/10 text-brand-strong dark:text-brand">مایکت</Badge>
+            <div className="flex rounded-xl border border-line bg-surface-2/40 p-0.5">
+              {(["myket", "bazaar"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setStore(value)}
+                  className={`rounded-lg px-3 py-1.5 text-[9px] font-bold transition ${
+                    store === value ? "bg-surface text-brand shadow-sm" : "text-muted"
+                  }`}
+                >
+                  {value === "myket" ? "مایکت" : "بازار"}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {!storeEnabled ? (
+            <div className="mt-3">
+              <Alert variant="warning">
+                پرداخت {storeLabel} هنوز در تنظیمات فعال نشده است. تا فعال‌شدن، پرداخت این فروشگاه ثبت نمی‌شود.
+              </Alert>
+            </div>
+          ) : null}
 
           {products.length > 0 ? (
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -153,8 +181,7 @@ export default function SupportPage() {
               پرداخت فقط در اپلیکیشن اندروید
             </p>
             <p className="mt-1.5 text-[10px] leading-6 text-muted">
-              پرداخت از طریق پرداخت درون‌برنامه‌ای مایکت انجام می‌شود. سرور، امضای خرید را بررسی می‌کند و فقط خرید معتبر
-              ثبت می‌شود. در نسخه وب امکان پرداخت وجود ندارد.
+              پرداخت {storeLabel === "مایکت" ? "از طریق پرداخت درون‌برنامه‌ای مایکت و با بررسی امضای خرید" : "از طریق API رسمی پرداخت بازار و دریافت توکن خرید"} انجام می‌شود. سرور فقط خرید تأییدشده را ثبت می‌کند و در نسخه وب امکان پرداخت وجود ندارد.
             </p>
           </div>
 
@@ -162,11 +189,11 @@ export default function SupportPage() {
             {androidUrl ? (
               <ButtonLink href={androidUrl} external className="w-full" size="md">
                 <Download className="h-4 w-4" />
-                دریافت اپلیکیشن از مایکت
+                دریافت نسخه {storeLabel}
               </ButtonLink>
             ) : (
               <div className="rounded-2xl border border-line/70 bg-surface-2/40 px-4 py-3 text-center text-[11px] font-medium text-muted">
-                لینک دریافت اپلیکیشن هنوز تنظیم نشده است.
+                لینک دریافت نسخه {storeLabel} هنوز تنظیم نشده است.
               </div>
             )}
           </div>
@@ -213,7 +240,7 @@ export default function SupportPage() {
                         <div>
                           <p className="text-[12px] font-bold">{toman(donation.amount_toman)}</p>
                           <p className="mt-0.5 text-[9px] text-muted">
-                            {formatJalali(donation.created_at, true)} · {donation.public_id}
+                            {formatJalali(donation.created_at, true)} · {donation.store === "bazaar" ? "بازار" : "مایکت"} · {donation.public_id}
                           </p>
                         </div>
                         <span className={`rounded-full px-2 py-1 text-[9px] font-bold ${status.tone}`}>{status.label}</span>

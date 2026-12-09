@@ -23,8 +23,9 @@ final class AdminDonationController
         $total = (int) Db::value("SELECT COUNT(*) FROM donations d JOIN users u ON u.id = d.user_id WHERE {$whereSql}", $params);
         $rows = Db::all(
             "SELECT d.id, d.public_id, d.product_id, d.amount_toman, d.status, d.signature_verified,
-                    d.provider_order_id, d.show_name, d.show_amount, d.display_name, d.failure_reason,
-                    d.created_at, d.verified_at, u.first_name, u.last_name, u.phone
+                    d.verification_method, d.provider, d.provider_order_id, d.show_name, d.show_amount,
+                    d.display_name, d.failure_reason, d.created_at, d.verified_at,
+                    u.first_name, u.last_name, u.phone
              FROM donations d JOIN users u ON u.id = d.user_id
              WHERE {$whereSql}
              ORDER BY d.created_at DESC
@@ -36,7 +37,9 @@ final class AdminDonationController
             "SELECT
                 COALESCE(SUM(CASE WHEN d.status = 'verified' THEN d.amount_toman END), 0) AS verified_total,
                 SUM(d.status = 'verified') AS verified_count,
-                SUM(d.status = 'failed') AS failed_count
+                SUM(d.status = 'failed') AS failed_count,
+                SUM(d.provider = 'myket' AND d.status = 'verified') AS myket_count,
+                SUM(d.provider = 'bazaar' AND d.status = 'verified') AS bazaar_count
              FROM donations d JOIN users u ON u.id = d.user_id WHERE {$whereSql}",
             $params
         );
@@ -47,6 +50,8 @@ final class AdminDonationController
                 'verified_total_toman' => (int) ($summary['verified_total'] ?? 0),
                 'verified_count'       => (int) ($summary['verified_count'] ?? 0),
                 'failed_count'         => (int) ($summary['failed_count'] ?? 0),
+                'myket_count'          => (int) ($summary['myket_count'] ?? 0),
+                'bazaar_count'         => (int) ($summary['bazaar_count'] ?? 0),
             ],
         ]);
     }
@@ -85,8 +90,8 @@ final class AdminDonationController
     {
         [$where, $params] = self::filters($request);
         $rows = Db::all(
-            'SELECT d.public_id, d.product_id, d.amount_toman, d.status, d.signature_verified,
-                    d.provider_order_id, d.display_name, d.show_name, d.show_amount,
+            'SELECT d.public_id, d.provider, d.product_id, d.amount_toman, d.status, d.signature_verified,
+                    d.verification_method, d.provider_order_id, d.display_name, d.show_name, d.show_amount,
                     d.created_at, d.verified_at, u.first_name, u.last_name, u.phone
              FROM donations d JOIN users u ON u.id = d.user_id
              WHERE ' . implode(' AND ', $where) . ' ORDER BY d.created_at DESC LIMIT 5000',
@@ -96,11 +101,11 @@ final class AdminDonationController
         AuditService::record((int) $request->admin['id'], 'donation.exported', 'donation', null, null, ['count' => count($rows)], $request);
 
         return Response::csv('nazriyab-donations-' . date('Ymd') . '.csv', [
-            'شناسه', 'شناسه محصول', 'مبلغ (تومان)', 'وضعیت', 'تأیید امضا', 'شناسه سفارش',
+            'شناسه', 'فروشگاه', 'شناسه محصول', 'مبلغ (تومان)', 'وضعیت', 'تأیید امضا', 'روش تأیید', 'شناسه سفارش',
             'نام نمایشی', 'نمایش نام', 'نمایش مبلغ', 'تاریخ ثبت', 'تاریخ تأیید', 'کاربر', 'موبایل',
         ], array_map(static fn (array $row): array => [
-            $row['public_id'], $row['product_id'], $row['amount_toman'], $row['status'],
-            $row['signature_verified'] ? 'بله' : 'خیر', $row['provider_order_id'],
+            $row['public_id'], $row['provider'], $row['product_id'], $row['amount_toman'], $row['status'],
+            $row['signature_verified'] ? 'بله' : 'خیر', $row['verification_method'] ?? '—', $row['provider_order_id'],
             $row['display_name'], $row['show_name'] ? 'بله' : 'خیر', $row['show_amount'] ? 'بله' : 'خیر',
             $row['created_at'], $row['verified_at'], $row['first_name'] . ' ' . $row['last_name'], $row['phone'],
         ], $rows));
@@ -149,6 +154,12 @@ final class AdminDonationController
         if (in_array($status, ['pending', 'verified', 'failed', 'refunded'], true)) {
             $where[] = 'd.status = ?';
             $params[] = $status;
+        }
+
+        $store = (string) $request->input('store', '');
+        if (in_array($store, ['myket', 'bazaar'], true)) {
+            $where[] = 'd.provider = ?';
+            $params[] = $store;
         }
 
         $q = trim((string) $request->input('q', ''));

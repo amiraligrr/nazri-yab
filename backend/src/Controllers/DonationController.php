@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NazriYab\Controllers;
 
+use NazriYab\Core\HttpException;
 use NazriYab\Core\Request;
 use NazriYab\Core\Response;
 use NazriYab\Core\Validator;
@@ -14,14 +15,16 @@ final class DonationController
     public static function verify(Request $request): Response
     {
         $data = Validator::validate($request->body(), [
+            'store'         => 'nullable|string|in:myket,bazaar',
             'product_id'    => 'required|string|max:100',
-            'purchase_token'=> 'required|string|max:2000',
-            'original_json' => 'required|string|max:20000',
-            'signature'     => 'required|string|max:4000',
+            'purchase_token'=> 'nullable|string|max:2000',
+            'original_json' => 'nullable|string|max:20000',
+            'signature'     => 'nullable|string|max:4000',
             'show_name'     => 'nullable|boolean',
             'show_amount'   => 'nullable|boolean',
             'display_name'  => 'nullable|string|max:60',
         ], [
+            'store'          => 'فروشگاه',
             'product_id'     => 'محصول',
             'purchase_token' => 'شناسه خرید',
             'original_json'  => 'اطلاعات خرید',
@@ -29,7 +32,15 @@ final class DonationController
             'display_name'   => 'نام نمایشی',
         ]);
 
-        return Response::ok(DonationService::verifyPurchase($data, $request->user, $request));
+        $store = (string) ($data['store'] ?? 'myket');
+        if ($store === 'myket' && (empty($data['original_json']) || empty($data['signature']))) {
+            throw new HttpException(422, 'VALIDATION_ERROR', 'اطلاعات خرید مایکت کامل نیست.');
+        }
+        if ($store === 'bazaar' && empty($data['purchase_token'])) {
+            throw new HttpException(422, 'VALIDATION_ERROR', 'شناسه خرید بازار الزامی است.');
+        }
+
+        return Response::ok(DonationService::verifyPurchase($data + ['store' => $store], $request->user, $request));
     }
 
     public static function index(Request $request): Response

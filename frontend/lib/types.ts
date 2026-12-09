@@ -133,6 +133,8 @@ export interface SupportMessage {
 
 export interface Donation {
   public_id: string;
+  store: "myket" | "bazaar";
+  verification_method?: string | null;
   amount_toman: number;
   status: "pending" | "verified" | "failed" | "refunded";
   provider: "myket";
@@ -161,6 +163,7 @@ export interface PublicSettings {
     founder_name: string;
     founder_url: string;
     android_url: string;
+    android_url_bazaar: string;
   };
   flags: {
     ads_enabled: boolean;
@@ -190,6 +193,7 @@ export interface LegalDocument {
 }
 
 export interface DonationProduct {
+  store: "myket" | "bazaar";
   product_id: string;
   title: string;
   amount_toman: number;

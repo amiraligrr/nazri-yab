@@ -89,6 +89,8 @@ final class Presenter
             'amount_toman' => (int) $row['amount_toman'],
             'status'       => $row['status'],
             'provider'     => $row['provider'],
+            'store'        => $row['provider'],
+            'verification_method' => $row['verification_method'] ?? null,
             'display_name' => $row['display_name'],
             'show_name'    => (bool) $row['show_name'],
             'created_at'   => $row['created_at'],

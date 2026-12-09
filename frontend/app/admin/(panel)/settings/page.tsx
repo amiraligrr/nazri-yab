@@ -35,6 +35,7 @@ interface GeoCity {
 
 interface Product {
   id: number;
+  store: "myket" | "bazaar";
   product_id: string;
   title: string;
   amount_toman: number;
@@ -68,7 +69,7 @@ export default function AdminSettingsPage() {
 
   const { data: products, reload: reloadProducts } = useAdminApi<Product[]>(tab === "products" ? "/admin/donation-products" : null);
   const [productModal, setProductModal] = useState<Product | null | undefined>(undefined);
-  const [productForm, setProductForm] = useState({ product_id: "", title: "", amount_toman: "", sort_order: "0" });
+  const [productForm, setProductForm] = useState({ store: "myket", product_id: "", title: "", amount_toman: "", sort_order: "0" });
 
   useEffect(() => {
     if (!settingsData) return;
@@ -187,8 +188,8 @@ export default function AdminSettingsPage() {
     setProductModal(product ?? null);
     setProductForm(
       product
-        ? { product_id: product.product_id, title: product.title, amount_toman: String(product.amount_toman), sort_order: String(product.sort_order) }
-        : { product_id: "", title: "", amount_toman: "", sort_order: "0" },
+        ? { store: product.store, product_id: product.product_id, title: product.title, amount_toman: String(product.amount_toman), sort_order: String(product.sort_order) }
+        : { store: "myket", product_id: "", title: "", amount_toman: "", sort_order: "0" },
     );
   }
 
@@ -196,6 +197,7 @@ export default function AdminSettingsPage() {
     setSaving(true);
     try {
       const body = {
+        store: productForm.store,
         product_id: productForm.product_id.trim(),
         title: productForm.title.trim(),
         amount_toman: Number(productForm.amount_toman),
@@ -445,7 +447,12 @@ export default function AdminSettingsPage() {
             {(products ?? []).map((product) => (
               <div key={product.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/50 px-3 py-2.5">
                 <div>
-                  <p className="text-[11px] font-bold">{product.title} · {faNum(product.amount_toman)} تومان</p>
+                  <p className="text-[11px] font-bold">
+                    <span className={`mr-1 rounded-full px-2 py-0.5 text-[8px] ${product.store === "bazaar" ? "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"}`}>
+                      {product.store === "bazaar" ? "بازار" : "مایکت"}
+                    </span>
+                    {product.title} · {faNum(product.amount_toman)} تومان
+                  </p>
                   <p className="mt-0.5 font-mono text-[9px] text-muted">{product.product_id}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -510,6 +517,12 @@ export default function AdminSettingsPage() {
         }
       >
         <div className="grid gap-3">
+          <Field label="فروشگاه" required>
+            <Select value={productForm.store} onChange={(event) => setProductForm({ ...productForm, store: event.target.value })}>
+              <option value="myket">مایکت</option>
+              <option value="bazaar">بازار</option>
+            </Select>
+          </Field>
           <Field label="شناسه محصول" required><Input value={productForm.product_id} onChange={(event) => setProductForm({ ...productForm, product_id: event.target.value })} dir="ltr" placeholder="nazriyab_support_10000" /></Field>
           <Field label="عنوان" required><Input value={productForm.title} onChange={(event) => setProductForm({ ...productForm, title: event.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">

@@ -15,14 +15,26 @@ use NazriYab\Support\Presenter;
 
 final class DonationService
 {
+    public const STORES = ['myket', 'bazaar'];
+
     /** @return array<int, array<string, mixed>> */
-    public static function products(): array
+    public static function products(?string $store = null): array
     {
-        $rows = Db::all(
-            'SELECT product_id, title, amount_toman FROM donation_products WHERE is_active = 1 ORDER BY sort_order, amount_toman'
-        );
+        if ($store !== null && in_array($store, self::STORES, true)) {
+            $rows = Db::all(
+                'SELECT store, product_id, title, amount_toman FROM donation_products
+                 WHERE is_active = 1 AND store = ? ORDER BY sort_order, amount_toman',
+                [$store]
+            );
+        } else {
+            $rows = Db::all(
+                'SELECT store, product_id, title, amount_toman FROM donation_products
+                 WHERE is_active = 1 ORDER BY store, sort_order, amount_toman'
+            );
+        }
 
         return array_map(static fn (array $row): array => [
+            'store'        => $row['store'],
             'product_id'   => $row['product_id'],
             'title'        => $row['title'],
             'amount_toman' => (int) $row['amount_toman'],
@@ -30,49 +42,55 @@ final class DonationService
     }
 
     /**
-     * @param array{product_id:string,purchase_token:string,original_json:string,signature:string,show_name?:bool,show_amount?:bool,display_name?:string|null} $data
+     * @param array<string, mixed> $data
      * @param array<string, mixed> $user
      * @return array<string, mixed>
      */
     public static function verifyPurchase(array $data, array $user, Request $request): array
     {
-        $config = (array) Config::get('myket', []);
+        $store = (string) ($data['store'] ?? 'myket');
+        if (!in_array($store, self::STORES, true)) {
+            throw new HttpException(422, 'INVALID_STORE', 'فروشگاه انتخاب‌شده معتبر نیست.');
+        }
+
+        $config = (array) Config::get($store, []);
         if (!($config['enabled'] ?? false)) {
-            throw new HttpException(503, 'PAYMENTS_DISABLED', 'پرداخت درون‌برنامه‌ای هنوز فعال نشده است.');
+            throw new HttpException(503, 'PAYMENTS_DISABLED', 'پرداخت درون‌برنامه‌ای این فروشگاه هنوز فعال نشده است.');
         }
 
         $product = Db::one(
-            'SELECT product_id, amount_toman FROM donation_products WHERE product_id = ? AND is_active = 1 LIMIT 1',
-            [$data['product_id']]
+            'SELECT store, product_id, amount_toman FROM donation_products
+             WHERE store = ? AND product_id = ? AND is_active = 1 LIMIT 1',
+            [$store, $data['product_id']]
         );
         if ($product === null) {
             throw new HttpException(422, 'UNKNOWN_PRODUCT', 'محصول پرداخت انتخاب‌شده معتبر نیست.');
         }
 
-        $purchase = json_decode($data['original_json'], true);
-        if (!is_array($purchase)) {
-            throw new HttpException(422, 'INVALID_PAYLOAD', 'داده خرید معتبر نیست.');
+        $purchase = [];
+        $token = '';
+        $originalJson = (string) ($data['original_json'] ?? '');
+        $signature = (string) ($data['signature'] ?? '');
+
+        if ($store === 'myket') {
+            $decoded = json_decode($originalJson, true);
+            if (!is_array($decoded)) {
+                throw new HttpException(422, 'INVALID_PAYLOAD', 'داده خرید مایکت معتبر نیست.');
+            }
+            $purchase = $decoded;
+            $token = (string) ($decoded['purchaseToken'] ?? $data['purchase_token'] ?? '');
+        } else {
+            $token = trim((string) ($data['purchase_token'] ?? ''));
+            if ($token === '') {
+                throw new HttpException(422, 'INVALID_PAYLOAD', 'شناسه خرید بازار ارسال نشده است.');
+            }
         }
 
-        $token = (string) ($purchase['purchaseToken'] ?? $data['purchase_token'] ?? '');
         if ($token === '') {
             throw new HttpException(422, 'INVALID_PAYLOAD', 'شناسه خرید ارسال نشده است.');
         }
 
-        $signatureValid = MyketVerifier::verify(
-            $data['original_json'],
-            $data['signature'],
-            (string) ($config['public_key'] ?? '')
-        );
-
-        $productMatches = (string) ($purchase['productId'] ?? '') === (string) $product['product_id']
-            || (string) $data['product_id'] === (string) $product['product_id'];
-        $purchaseState = (int) ($purchase['purchaseState'] ?? -1);
-        $packageName = (string) ($purchase['packageName'] ?? '');
-        $expectedPackage = (string) ($config['package_name'] ?? '');
-        $packageMatches = $expectedPackage === '' || $packageName === '' || $packageName === $expectedPackage;
-
-        $tokenHash = hash_hmac('sha256', $token, Config::appKey());
+        $tokenHash = hash_hmac('sha256', $store . '|' . $token, Config::appKey());
 
         $existing = Db::one('SELECT * FROM donations WHERE purchase_token_hash = ? LIMIT 1', [$tokenHash]);
         if ($existing !== null) {
@@ -83,35 +101,42 @@ final class DonationService
             return Presenter::donation($existing) + ['duplicate' => true];
         }
 
-        if (!$signatureValid || !$productMatches || $purchaseState !== 0 || !$packageMatches) {
-            $reason = !$signatureValid
-                ? 'invalid_signature'
-                : (!$productMatches ? 'product_mismatch' : ($purchaseState !== 0 ? 'purchase_state_' . $purchaseState : 'package_mismatch'));
+        $verificationMethod = $store === 'myket' ? 'rsa_signature' : 'server_api';
+        $failureReason = null;
 
-            try {
-                Db::insert(
-                    'INSERT INTO donations
-                        (public_id, user_id, product_id, amount_toman, provider, purchase_token_hash,
-                         provider_order_id, status, signature_verified, failure_reason, payload_json, created_at, updated_at)
-                     VALUES (?, ?, ?, ?, "myket", ?, ?, "failed", 0, ?, ?, NOW(), NOW())',
-                    [
-                        Ids::publicId(),
-                        $user['id'],
-                        (string) $product['product_id'],
-                        (int) $product['amount_toman'],
-                        $tokenHash,
-                        isset($purchase['orderId']) ? mb_substr((string) $purchase['orderId'], 0, 150) : null,
-                        $reason,
-                        self::sanitizePayload($purchase),
-                    ]
-                );
-            } catch (\Throwable) {
-                // A concurrent insert may have won the unique constraint.
+        if ($store === 'myket') {
+            $signatureValid = MyketVerifier::verify($originalJson, $signature, (string) ($config['public_key'] ?? ''));
+            $productMatches = (string) ($purchase['productId'] ?? '') === (string) $product['product_id'];
+            $purchaseState = (int) ($purchase['purchaseState'] ?? -1);
+            $packageName = (string) ($purchase['packageName'] ?? '');
+            $expectedPackage = (string) ($config['package_name'] ?? '');
+            $packageMatches = $expectedPackage === '' || $packageName === '' || $packageName === $expectedPackage;
+
+            if (!$signatureValid) {
+                $failureReason = 'invalid_signature';
+            } elseif (!$productMatches) {
+                $failureReason = 'product_mismatch';
+            } elseif ($purchaseState !== 0) {
+                $failureReason = 'purchase_state_' . $purchaseState;
+            } elseif (!$packageMatches) {
+                $failureReason = 'package_mismatch';
             }
+        } else {
+            try {
+                $purchase = BazaarVerifier::verify((string) $product['product_id'], $token);
+            } catch (HttpException $exception) {
+                self::storeFailed($user, $product, $store, $tokenHash, $purchase, $exception->errorCode, $verificationMethod);
 
-            Log::warning('donations', 'Myket verification failed.', [
+                throw $exception;
+            }
+        }
+
+        if ($failureReason !== null) {
+            self::storeFailed($user, $product, $store, $tokenHash, $purchase, $failureReason, $verificationMethod);
+            Log::warning('donations', 'Purchase verification failed.', [
+                'store'   => $store,
                 'user_id' => $user['id'],
-                'reason'  => $reason,
+                'reason'  => $failureReason,
             ]);
 
             throw new HttpException(422, 'PAYMENT_VERIFICATION_FAILED', 'تأیید پرداخت انجام نشد. مبلغی به‌عنوان حمایت ثبت نشد.');
@@ -128,7 +153,6 @@ final class DonationService
             } else {
                 $check = ModerationService::check($displayName);
                 if ($check['action'] === 'blocked') {
-                    // Money is real; never lose it because of a bad display name.
                     $showName = false;
                     $displayName = null;
                 } else {
@@ -137,21 +161,40 @@ final class DonationService
             }
         }
 
+        $orderId = null;
+        if (isset($purchase['orderId']) && is_scalar($purchase['orderId'])) {
+            $orderId = mb_substr((string) $purchase['orderId'], 0, 150);
+        }
+
         $publicId = Ids::publicId();
-        $donationId = Db::transaction(static function () use ($user, $product, $tokenHash, $purchase, $showName, $showAmount, $displayName, $publicId): int {
+        $donationId = Db::transaction(static function () use (
+            $user,
+            $product,
+            $store,
+            $tokenHash,
+            $purchase,
+            $showName,
+            $showAmount,
+            $displayName,
+            $publicId,
+            $verificationMethod,
+            $orderId,
+        ): int {
             $donationId = Db::insert(
                 'INSERT INTO donations
                     (public_id, user_id, product_id, amount_toman, provider, purchase_token_hash,
-                     provider_order_id, status, signature_verified, show_name, show_amount, display_name,
-                     payload_json, verified_at, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, "myket", ?, ?, "verified", 1, ?, ?, ?, ?, NOW(), NOW(), NOW())',
+                     provider_order_id, status, signature_verified, verification_method,
+                     show_name, show_amount, display_name, payload_json, verified_at, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, "verified", 1, ?, ?, ?, ?, ?, NOW(), NOW(), NOW())',
                 [
                     $publicId,
                     $user['id'],
                     (string) $product['product_id'],
                     (int) $product['amount_toman'],
+                    $store,
                     $tokenHash,
-                    isset($purchase['orderId']) ? mb_substr((string) $purchase['orderId'], 0, 150) : null,
+                    $orderId,
+                    $verificationMethod,
                     $showName ? 1 : 0,
                     $showAmount ? 1 : 0,
                     $displayName,
@@ -160,8 +203,9 @@ final class DonationService
             );
 
             Db::insert(
-                'INSERT INTO donation_events (donation_id, event, detail_json, created_at) VALUES (?, "verified", ?, NOW())',
-                [$donationId, json_encode(['provider' => 'myket'], JSON_UNESCAPED_UNICODE)]
+                'INSERT INTO donation_events (donation_id, event, detail_json, created_at)
+                 VALUES (?, "verified", ?, NOW())',
+                [$donationId, json_encode(['store' => $store, 'method' => $verificationMethod], JSON_UNESCAPED_UNICODE)]
             );
 
             Db::run(
@@ -187,9 +231,10 @@ final class DonationService
             return $donationId;
         });
 
-        Log::info('donations', 'Verified Myket donation.', [
+        Log::info('donations', 'Verified donation.', [
             'donation_id' => $donationId,
             'user_id'     => $user['id'],
+            'store'       => $store,
             'amount'      => (int) $product['amount_toman'],
         ]);
 
@@ -198,9 +243,42 @@ final class DonationService
         return Presenter::donation($donation ?? []) + ['duplicate' => false];
     }
 
-    /**
-     * @return array{items:array<int,array<string,mixed>>,meta:array<string,mixed>}
-     */
+    /** @param array<string, mixed> $user @param array<string, mixed> $product @param array<string, mixed> $purchase */
+    private static function storeFailed(
+        array $user,
+        array $product,
+        string $store,
+        string $tokenHash,
+        array $purchase,
+        string $reason,
+        string $method,
+    ): void {
+        try {
+            Db::insert(
+                'INSERT INTO donations
+                    (public_id, user_id, product_id, amount_toman, provider, purchase_token_hash,
+                     provider_order_id, status, signature_verified, verification_method,
+                     failure_reason, payload_json, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, "failed", 0, ?, ?, ?, NOW(), NOW())',
+                [
+                    Ids::publicId(),
+                    $user['id'],
+                    (string) $product['product_id'],
+                    (int) $product['amount_toman'],
+                    $store,
+                    $tokenHash,
+                    isset($purchase['orderId']) ? mb_substr((string) $purchase['orderId'], 0, 150) : null,
+                    $method,
+                    mb_substr($reason, 0, 255),
+                    self::sanitizePayload($purchase),
+                ]
+            );
+        } catch (\Throwable) {
+            // A concurrent request may have inserted the same token.
+        }
+    }
+
+    /** @return array{items:array<int,array<string,mixed>>,meta:array<string,mixed>} */
     public static function listForUser(int $userId, Request $request): array
     {
         $pagination = Paginator::params($request, 20, 50);
@@ -243,10 +321,10 @@ final class DonationService
         );
 
         return array_map(static fn (array $row): array => [
-            'display_name'   => $row['display_name'],
-            'show_amount'    => (bool) $row['show_amount'],
-            'total_toman'    => (bool) $row['show_amount'] ? (int) $row['total_toman'] : null,
-            'donations_count'=> (int) $row['donations_count'],
+            'display_name'    => $row['display_name'],
+            'show_amount'     => (bool) $row['show_amount'],
+            'total_toman'     => (bool) $row['show_amount'] ? (int) $row['total_toman'] : null,
+            'donations_count' => (int) $row['donations_count'],
         ], $rows);
     }
 
@@ -266,7 +344,10 @@ final class DonationService
     /** @param array<string, mixed> $purchase */
     private static function sanitizePayload(array $purchase): string
     {
-        $allowed = ['orderId', 'productId', 'purchaseState', 'purchaseTime', 'packageName', 'developerPayload'];
+        $allowed = [
+            'orderId', 'productId', 'purchaseState', 'consumptionState', 'purchaseTime',
+            'packageName', 'developerPayload', 'kind',
+        ];
 
         return json_encode(array_intersect_key($purchase, array_flip($allowed)), JSON_UNESCAPED_UNICODE) ?: '{}';
     }

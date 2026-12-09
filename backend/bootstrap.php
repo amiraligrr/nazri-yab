@@ -39,6 +39,14 @@ Config::init([
         'package_name' => (string) Env::get('MYKET_PACKAGE_NAME', ''),
         'public_key'   => (string) Env::get('MYKET_PUBLIC_KEY', ''),
     ],
+    'bazaar'      => [
+        'enabled'       => filter_var(Env::get('BAZAAR_ENABLED', 'false'), FILTER_VALIDATE_BOOL),
+        'package_name'  => (string) Env::get('BAZAAR_PACKAGE_NAME', ''),
+        'client_id'     => (string) Env::get('BAZAAR_CLIENT_ID', ''),
+        'client_secret' => (string) Env::get('BAZAAR_CLIENT_SECRET', ''),
+        'refresh_token' => (string) Env::get('BAZAAR_REFRESH_TOKEN', ''),
+        'api_base'      => (string) Env::get('BAZAAR_API_BASE', 'https://pardakht.cafebazaar.ir'),
+    ],
 ]);
 
 Log::init(__DIR__ . '/storage/logs');

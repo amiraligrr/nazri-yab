@@ -21,6 +21,7 @@ final class AdminSettingsController
         'brand_tagline'           => 'text:2:120',
         'support_email'           => 'email',
         'myket_download_url'      => 'url_or_empty',
+        'bazaar_download_url'     => 'url_or_empty',
         'ads_enabled'             => 'bool',
         'public_stats'            => 'bool',
         'public_donation_sum'     => 'bool',
@@ -259,10 +260,11 @@ final class AdminSettingsController
     public static function storeProduct(Request $request): Response
     {
         $data = self::validateProduct($request);
+        $store = in_array($data['store'] ?? 'myket', ['myket', 'bazaar'], true) ? $data['store'] : 'myket';
         $id = Db::insert(
-            'INSERT INTO donation_products (product_id, title, amount_toman, is_active, sort_order, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
-            [$data['product_id'], $data['title'], $data['amount_toman'], $data['is_active'] ?? 1, $data['sort_order'] ?? 0]
+            'INSERT INTO donation_products (store, product_id, title, amount_toman, is_active, sort_order, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())',
+            [$store, $data['product_id'], $data['title'], $data['amount_toman'], $data['is_active'] ?? 1, $data['sort_order'] ?? 0]
         );
         AuditService::record((int) $request->admin['id'], 'donation_product.created', 'donation_product', (string) $id, null, $data, $request);
 
@@ -280,7 +282,7 @@ final class AdminSettingsController
         $data = self::validateProduct($request, true);
         $fields = [];
         $params = [];
-        foreach (['product_id', 'title', 'amount_toman', 'is_active', 'sort_order'] as $field) {
+        foreach (['store', 'product_id', 'title', 'amount_toman', 'is_active', 'sort_order'] as $field) {
             if (array_key_exists($field, $data)) {
                 $fields[] = "{$field} = ?";
                 $params[] = $data[$field];
@@ -312,12 +314,13 @@ final class AdminSettingsController
         $required = $partial ? 'sometimes' : 'required';
 
         return Validator::validate($request->body(), [
+            'store'        => 'nullable|string|in:myket,bazaar',
             'product_id'   => "{$required}|string|min:3|max:100|regex:/^[A-Za-z0-9._-]+$/",
             'title'        => "{$required}|string|min:2|max:100",
             'amount_toman' => "{$required}|integer|between:1000,50000000",
             'is_active'    => 'nullable|boolean',
             'sort_order'   => 'nullable|integer|between:0,999',
-        ], ['product_id' => 'شناسه محصول', 'title' => 'عنوان', 'amount_toman' => 'مبلغ']);
+        ], ['store' => 'فروشگاه', 'product_id' => 'شناسه محصول', 'title' => 'عنوان', 'amount_toman' => 'مبلغ']);
     }
 
     private static function normalize(string $key, mixed $value): string

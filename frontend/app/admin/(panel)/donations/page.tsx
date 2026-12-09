@@ -16,6 +16,8 @@ interface DonationDetail {
     product_id: string;
     amount_toman: number;
     status: string;
+    provider: "myket" | "bazaar";
+    verification_method: string | null;
     signature_verified: number;
     provider_order_id: string | null;
     show_name: number;
@@ -33,6 +35,7 @@ interface DonationDetail {
 
 export default function AdminDonationsPage() {
   const [status, setStatus] = useState("");
+  const [store, setStore] = useState("");
   const [q, setQ] = useState("");
   const debouncedQ = useDebounced(q, 400);
   const [page, setPage] = useState(1);
@@ -43,6 +46,7 @@ export default function AdminDonationsPage() {
 
   const query = new URLSearchParams();
   if (status) query.set("status", status);
+  if (store) query.set("store", store);
   if (debouncedQ.trim()) query.set("q", debouncedQ.trim());
   query.set("page", String(page));
   query.set("per_page", "20");
@@ -50,7 +54,13 @@ export default function AdminDonationsPage() {
   const { page: result, loading, error, reload } = useAdminPage<AdminDonationRow>(`/admin/donations?${query.toString()}`);
   const rows = result?.items ?? [];
   const meta = result?.meta?.pagination;
-  const summary = (result?.meta?.summary ?? {}) as { verified_total_toman?: number; verified_count?: number; failed_count?: number };
+  const summary = (result?.meta?.summary ?? {}) as {
+    verified_total_toman?: number;
+    verified_count?: number;
+    failed_count?: number;
+    myket_count?: number;
+    bazaar_count?: number;
+  };
 
   async function openDetail(id: number) {
     setDetailId(id);
@@ -94,6 +104,7 @@ export default function AdminDonationsPage() {
         <StatTile label="مجموع حمایت تأییدشده" value={toman(summary.verified_total_toman ?? 0)} tone="success" />
         <StatTile label="تراکنش موفق" value={faNum(summary.verified_count ?? 0)} />
         <StatTile label="تراکنش ناموفق" value={faNum(summary.failed_count ?? 0)} tone={(summary.failed_count ?? 0) > 0 ? "danger" : "default"} />
+        <StatTile label="مایکت / بازار" value={`${faNum(summary.myket_count ?? 0)} / ${faNum(summary.bazaar_count ?? 0)}`} tone="brand" />
       </div>
 
       <Panel bodyClassName="p-3">
@@ -108,6 +119,18 @@ export default function AdminDonationsPage() {
             }}
             className="w-60"
           />
+          <SmallSelect
+            label="فروشگاه"
+            value={store}
+            onChange={(event) => {
+              setStore(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">همه فروشگاه‌ها</option>
+            <option value="myket">مایکت</option>
+            <option value="bazaar">بازار</option>
+          </SmallSelect>
           <SmallSelect
             label="وضعیت"
             value={status}
@@ -133,6 +156,7 @@ export default function AdminDonationsPage() {
             <thead>
               <tr>
                 <Th>شناسه</Th>
+                <Th>فروشگاه</Th>
                 <Th>کاربر</Th>
                 <Th>مبلغ</Th>
                 <Th>وضعیت</Th>
@@ -143,15 +167,20 @@ export default function AdminDonationsPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={7} className="py-10 text-center text-[11px] text-muted">در حال دریافت…</td></tr>
+                <tr><td colSpan={8} className="py-10 text-center text-[11px] text-muted">در حال دریافت…</td></tr>
               ) : rows.length === 0 ? (
-                <EmptyTable message="تراکنشی پیدا نشد." colSpan={7} />
+                <EmptyTable message="تراکنشی پیدا نشد." colSpan={8} />
               ) : (
                 rows.map((row) => (
                   <Tr key={row.id}>
                     <Td>
                       <p className="font-mono text-[9px]">{row.public_id}</p>
                       <p className="mt-0.5 text-[8px] text-muted">{row.product_id}</p>
+                    </Td>
+                    <Td>
+                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${row.provider === "bazaar" ? "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"}`}>
+                        {row.provider === "bazaar" ? "بازار" : "مایکت"}
+                      </span>
                     </Td>
                     <Td className="text-[10px]">
                       <p>{row.first_name} {row.last_name}</p>
@@ -195,6 +224,8 @@ export default function AdminDonationsPage() {
             <div className="grid gap-2 sm:grid-cols-2">
               {[
                 ["مبلغ", toman(detail.donation.amount_toman)],
+                ["فروشگاه", detail.donation.provider === "bazaar" ? "بازار" : "مایکت"],
+                ["روش تأیید", detail.donation.verification_method === "server_api" ? "API سرور" : "امضای RSA"],
                 ["محصول", detail.donation.product_id],
                 ["وضعیت", detail.donation.status],
                 ["تأیید امضا", detail.donation.signature_verified ? "بله" : "خیر"],

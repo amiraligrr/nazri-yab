@@ -48,6 +48,10 @@ final class AdminDashboardController
         $dashboard['supporters'] = Db::one(
             'SELECT COUNT(*) AS count, COALESCE(SUM(total_toman), 0) AS total FROM supporters'
         );
+        $dashboard['donations_by_store'] = Db::all(
+            "SELECT provider AS store, COUNT(*) AS count, COALESCE(SUM(amount_toman), 0) AS amount
+             FROM donations WHERE status = 'verified' GROUP BY provider"
+        );
 
         return Response::ok($dashboard);
     }

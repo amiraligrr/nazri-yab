@@ -159,6 +159,8 @@ export interface AdminUserRow {
 
 export interface AdminDonationRow {
   id: number;
+  provider: "myket" | "bazaar";
+  verification_method: string | null;
   public_id: string;
   product_id: string;
   amount_toman: number;

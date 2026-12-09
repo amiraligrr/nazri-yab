@@ -35,6 +35,7 @@ final class PublicController
             'founder_name'  => $settings['founder_name'] ?? 'Amiraligrr',
             'founder_url'   => $settings['founder_url'] ?? 'https://github.com/amiraligrr',
             'android_url'   => $settings['myket_download_url'] ?? '',
+            'android_url_bazaar' => $settings['bazaar_download_url'] ?? '',
         ];
 
         return Response::ok([
@@ -107,10 +108,17 @@ final class PublicController
 
     public static function donationProducts(Request $request): Response
     {
+        $store = (string) ($request->input('store', '') ?: '');
+        if ($store !== '' && !in_array($store, DonationService::STORES, true)) {
+            $store = '';
+        }
+
         return Response::ok([
-            'products' => DonationService::products(),
-            'provider' => 'myket',
-            'enabled'  => (bool) Config::get('myket.enabled', false),
+            'products' => DonationService::products($store !== '' ? $store : null),
+            'stores'   => [
+                'myket'  => ['enabled' => (bool) Config::get('myket.enabled', false)],
+                'bazaar' => ['enabled' => (bool) Config::get('bazaar.enabled', false)],
+            ],
         ]);
     }
 
