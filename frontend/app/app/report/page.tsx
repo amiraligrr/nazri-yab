@@ -14,6 +14,7 @@ import {
   Navigation,
   Share2,
   ShieldAlert,
+  Pencil,
   UtensilsCrossed,
 } from "lucide-react";
 import { ApiError, api, getUserToken } from "@/lib/api";
@@ -26,7 +27,7 @@ import { NazriMap } from "@/components/map/nazri-map";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
-import { Textarea } from "@/components/ui/field";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/alert";
 import { ErrorState } from "@/components/ui/states";
 import { ReportCard } from "@/components/shared/report-card";
@@ -42,6 +43,13 @@ export default function ReportDetailPage() {
   const [closureError, setClosureError] = useState<string | null>(null);
   const [closureSent, setClosureSent] = useState(false);
   const [closureLoading, setClosureLoading] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editMenu, setEditMenu] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editAddress, setEditAddress] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
 
   useEffect(() => {
     setLoggedIn(Boolean(getUserToken()));
@@ -124,6 +132,14 @@ export default function ReportDetailPage() {
     };
   }, [report]);
 
+  useEffect(() => {
+    if (!report) return;
+    setEditTitle(report.title);
+    setEditMenu(report.menu);
+    setEditDescription(report.description ?? "");
+    setEditAddress(report.address);
+  }, [report]);
+
   const { data: nearby } = useApi<ReportSummary[]>(
     report ? `/reports?lat=${report.latitude}&lng=${report.longitude}&radius_km=3&per_page=3` : null,
     { auth: "none" },
@@ -158,6 +174,29 @@ export default function ReportDetailPage() {
       setShareMessage("لینک کپی شد.");
     } catch {
       setShareMessage("اشتراک‌گذاری انجام نشد.");
+    }
+  }
+
+  async function saveEdit() {
+    if (!report) return;
+    setEditSaving(true);
+    setEditError(null);
+    try {
+      await api(`/reports/${report.public_id}`, {
+        method: "PATCH",
+        body: {
+          title: editTitle.trim(),
+          menu: editMenu.trim(),
+          description: editDescription.trim() || null,
+          address: editAddress.trim(),
+        },
+      });
+      setEditOpen(false);
+      reload();
+    } catch (exception) {
+      setEditError(exception instanceof ApiError ? exception.message : "ذخیره تغییرات انجام نشد.");
+    } finally {
+      setEditSaving(false);
     }
   }
 
@@ -342,6 +381,16 @@ export default function ReportDetailPage() {
               <div className="mt-5 rounded-2xl border border-line/70 bg-surface p-4">
                 <p className="text-[11px] font-bold">وضعیت مالکیت اعلام‌شده</p>
                 <p className="mt-1 text-[12px] text-muted">{OWNERSHIP_LABELS[report.ownership]}</p>
+                {["pending", "needs_revision"].includes(report.status) ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(true)}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[11px] font-bold text-white dark:text-[#06120f]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    ویرایش گزارش
+                  </button>
+                ) : null}
                 {report.history && report.history.length > 0 ? (
                   <div className="mt-3 space-y-2 border-t border-line/60 pt-3">
                     {report.history.slice(0, 4).map((item, index) => (
@@ -495,6 +544,35 @@ export default function ReportDetailPage() {
           </div>
         </section>
       ) : null}
+
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="ویرایش گزارش"
+        description="پس از ذخیره، گزارش دوباره در صف بررسی قرار می‌گیرد."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>انصراف</Button>
+            <Button onClick={saveEdit} loading={editSaving}>ذخیره و ارسال برای بررسی</Button>
+          </>
+        }
+      >
+        <div className="grid gap-3">
+          <Field label="عنوان" required>
+            <Input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={120} />
+          </Field>
+          <Field label="نوع غذا" required>
+            <Input value={editMenu} onChange={(event) => setEditMenu(event.target.value)} maxLength={160} />
+          </Field>
+          <Field label="توضیحات">
+            <Textarea value={editDescription} onChange={(event) => setEditDescription(event.target.value.slice(0, 1000))} rows={3} />
+          </Field>
+          <Field label="آدرس" required>
+            <Input value={editAddress} onChange={(event) => setEditAddress(event.target.value)} maxLength={255} />
+          </Field>
+          {editError ? <Alert variant="error">{editError}</Alert> : null}
+        </div>
+      </Modal>
 
       <Modal
         open={closureOpen}
