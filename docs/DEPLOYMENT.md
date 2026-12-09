@@ -123,6 +123,7 @@ Cron روزانه (یا هر ۵ دقیقه) روی هاست:
 ## 10. پرداخت
 
 - `MYKET_ENABLED=true` + `MYKET_PUBLIC_KEY` و محصولات Store=`myket`.
+- تایل نقشه به‌صورت پیش‌فرض از پروکسی CARTO استفاده می‌کند. برای Map.ir، `MAP_TILE_PROVIDER=mapir` و `MAPIR_API_KEY` را در `.env` سرور تنظیم کنید (کلید نباید در Frontend باشد).
 - `BAZAAR_ENABLED=true` + credentialهای OAuth و محصولات Store=`bazaar`.
 - فعال‌سازی فقط پس از تست واقعی با خرید Sandbox/واقعی انجام شود.
 - تا فعال‌سازی، UI به‌صورت شفاف «پرداخت فعال نیست» نشان می‌دهد و API خطای 503 می‌دهد.

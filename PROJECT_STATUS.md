@@ -40,12 +40,12 @@
 - [x] Home، Map (osmdroid با تایل پروکسی)، Detail، Submit، Support، Account
 - [x] Session Keystore (AES-GCM)
 - [x] اتصال به API Production
-- [ ] Build نهایی و رفع خطاهای کامپایل (در حال اجرا)
-- [ ] تست خرید واقعی Sandbox مایکت/بازار (نیازمند کلیدها)
+- [x] Build موفق هر دو Flavor (APK دیباگ تولید شد)
+- [ ] تست خرید واقعی Sandbox مایکت/بازار (نیازمند کلیدها و انتشار در استور)
 
 ## در حال انجام
 
-- [ ] تکمیل Build اندروید و تولید APK دو Flavor
+- [x] Build اندروید و تولید APK دو Flavor
 - [ ] تست End-to-End خرید واقعی پس از دریافت کلیدهای فروشگاه
 - [ ] تست‌های خودکار بیشتر برای API (فعلاً Harness واحد + Smoke)
 
@@ -70,11 +70,12 @@
 | Health/Provinces/Settings روی Production | ✅ |
 | Admin Login روی Production | ✅ |
 | Tile proxy روی Production | ✅ (200 image/png) |
-| Android Myket build | ⏳ در حال اجرا |
+| Android Myket build | ✅ BUILD SUCCESSFUL |
+| Android Bazaar build | ✅ BUILD SUCCESSFUL |
 
 ## مرحله بعد
 
-1. پایان Build اندروید (هر دو Flavor) و رفع خطاها
+1. دریافت کلید معتبر Map.ir (کلید فعلی از سوی Map.ir unauthorized است) و سوییچ اختیاری نقشه
 2. دریافت کلیدهای مایکت/بازار و فعال‌سازی پرداخت
 3. تست خرید واقعی و تأیید ثبت در پنل
 4. انتشار نسخه‌ها در فروشگاه‌ها
