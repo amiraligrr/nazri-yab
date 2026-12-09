@@ -38,7 +38,7 @@ services:
       DB_HOST: mysql
       APACHE_DOCUMENT_ROOT: /var/www/backend/public
     ports:
-      - "8081:80"
+      - "8090:80"
     depends_on:
       mysql:
         condition: service_healthy
@@ -91,7 +91,7 @@ services:
     restart: unless-stopped
     profiles: ["tools"]
     ports:
-      - "8082:80"
+      - "8091:80"
     environment:
       PMA_HOST: mysql
       PMA_USER: ${DB_USERNAME:-nazriyab}

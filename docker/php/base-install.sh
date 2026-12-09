@@ -1,6 +1,7 @@
 #!/bin/sh
 set -e
 export DEBIAN_FRONTEND=noninteractive
+sed -i "s|http://deb.debian.org|https://mirrors.aliyun.com|g" /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
 apt-get update
 apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev unzip curl
 docker-php-ext-configure gd --with-freetype --with-jpeg

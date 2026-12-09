@@ -72,9 +72,9 @@ docker compose exec backend php scripts/seed_demo.php   # فقط توسعه
 
 | سرویس | آدرس |
 |---|---|
-| API | http://localhost:8081/api/v1 |
+| API | http://localhost:8090/api/v1 |
 | وب‌اپ و لندینگ | http://localhost:3000 |
-| phpMyAdmin (profile tools) | http://localhost:8082 |
+| phpMyAdmin (profile tools) | http://localhost:8091 |
 
 > در شبکه‌هایی که DNS داخل Docker محدود است، اسکریپت `docker/php/base-install.sh` را طبق توضیح فایل اجرا کنید. نسخه Production روی هاست cPanel مستقر است و به Docker نیاز ندارد.
 
@@ -104,10 +104,10 @@ npm run lint
 `frontend/.env.local` (خارج از گیت):
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8081/api/v1
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8090/api/v1
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_MAP_TILE_LIGHT=http://localhost:8081/api/v1/tiles/light/{z}/{x}/{y}
-NEXT_PUBLIC_MAP_TILE_DARK=http://localhost:8081/api/v1/tiles/dark/{z}/{x}/{y}
+NEXT_PUBLIC_MAP_TILE_LIGHT=http://localhost:8090/api/v1/tiles/light/{z}/{x}/{y}
+NEXT_PUBLIC_MAP_TILE_DARK=http://localhost:8090/api/v1/tiles/dark/{z}/{x}/{y}
 ```
 
 برای Production همین متغیرها روی دامنه تنظیم و Build می‌شوند.
