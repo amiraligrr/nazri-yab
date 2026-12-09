@@ -52,3 +52,6 @@ Thumbs.db
 
 # Next local env
 frontend/.env.local
+
+# Cached map tiles (generated at runtime)
+backend/storage/tiles/
