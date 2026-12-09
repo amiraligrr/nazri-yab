@@ -163,9 +163,12 @@ final class Request
 
     public function bearerToken(): ?string
     {
+        // Some shared hosts (cPanel/PHP-FPM) strip the standard Authorization
+        // header before PHP sees it. A custom header is accepted as fallback.
         $header = $this->header('authorization');
         if ($header === null) {
-            return null;
+            $custom = $this->header('x-auth-token');
+            return $custom !== null && $custom !== '' ? trim($custom) : null;
         }
 
         if (preg_match('/^Bearer\s+(.+)$/i', $header, $matches) !== 1) {

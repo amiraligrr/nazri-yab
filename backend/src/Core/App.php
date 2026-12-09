@@ -105,7 +105,7 @@ final class App
 
         if ($preflight) {
             $headers['Access-Control-Allow-Methods']  = 'GET, POST, PATCH, PUT, DELETE, OPTIONS';
-            $headers['Access-Control-Allow-Headers']  = 'Authorization, Content-Type, Idempotency-Key, X-Requested-With, Accept';
+            $headers['Access-Control-Allow-Headers']  = 'Authorization, X-Auth-Token, Content-Type, Idempotency-Key, X-Requested-With, Accept';
             $headers['Access-Control-Expose-Headers'] = 'X-Request-Id';
             $headers['Access-Control-Max-Age']        = '600';
         }

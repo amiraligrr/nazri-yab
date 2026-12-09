@@ -67,7 +67,10 @@ export async function apiEnvelope<T>(path: string, options: RequestOptions = {})
 
   if (auth !== "none") {
     const token = auth === "admin" ? getAdminToken() : getUserToken();
-    if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
+    if (token) {
+      requestHeaders.set("Authorization", `Bearer ${token}`);
+      requestHeaders.set("X-Auth-Token", token);
+    }
   }
 
   if (idempotencyKey) {

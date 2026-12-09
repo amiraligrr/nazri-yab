@@ -31,6 +31,8 @@ Config::init([
     'upload_max_mb' => (int) Env::get('UPLOAD_MAX_MB', '5'),
     'upload_dir'  => (string) Env::get('UPLOAD_DIR', 'storage/uploads'),
     'map_tiles'   => [
+        'provider' => (string) Env::get('MAP_TILE_PROVIDER', 'carto'),
+        'mapir_key'=> (string) Env::get('MAPIR_API_KEY', ''),
         'light' => (string) Env::get('MAP_TILE_UPSTREAM_LIGHT', 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'),
         'dark'  => (string) Env::get('MAP_TILE_UPSTREAM_DARK', 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'),
     ],

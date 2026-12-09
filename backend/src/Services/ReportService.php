@@ -221,7 +221,7 @@ final class ReportService
 
         if ($hasLocation) {
             $radiusKm = $radius !== false ? min(100.0, max(0.5, (float) $radius)) : 10.0;
-            $distanceExpr = Geo::distanceSql();
+            $distanceExpr = Geo::distanceSql('r.latitude', 'r.longitude');
             $box = Geo::boundingBox((float) $lat, (float) $lng, $radiusKm);
             $where[] = 'r.latitude BETWEEN ? AND ?';
             $where[] = 'r.longitude BETWEEN ? AND ?';

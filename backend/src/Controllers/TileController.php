@@ -61,12 +61,23 @@ final class TileController
 
     private static function fetch(string $style, int $z, int $x, int $y, string $file, string $directory): void
     {
-        $template = (string) Config::get(
-            'map_tiles.' . $style,
-            $style === 'dark'
-                ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-        );
+        $provider = (string) Config::get('map_tiles.provider', 'carto');
+        $headers = [];
+
+        if ($provider === 'mapir') {
+            $template = 'https://map.ir/shiveh/{z}/{x}/{y}.png';
+            $key = (string) Config::get('map_tiles.mapir_key', '');
+            if ($key !== '') {
+                $headers[] = 'x-api-key: ' . $key;
+            }
+        } else {
+            $template = (string) Config::get(
+                'map_tiles.' . $style,
+                $style === 'dark'
+                    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+            );
+        }
 
         $url = str_replace(
             ['{s}', '{z}', '{x}', '{y}', '{r}'],
@@ -83,6 +94,7 @@ final class TileController
             CURLOPT_MAXREDIRS      => 2,
             CURLOPT_USERAGENT      => 'NazriYab/1.0 (tile cache)',
             CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER     => $headers,
         ]);
         $body = curl_exec($curl);
         $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);

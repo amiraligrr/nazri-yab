@@ -2,6 +2,11 @@
 # Static Next.js export files are served directly; /api/v1/* goes to PHP.
 
 Options -Indexes -MultiViews
+<IfModule mod_setenvif.c>
+    # PHP-FPM/Apache may strip the Authorization header; preserve it.
+    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
 DirectoryIndex index.html index.php
 
 <IfModule mod_rewrite.c>
