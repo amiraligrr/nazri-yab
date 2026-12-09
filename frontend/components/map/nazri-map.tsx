@@ -25,7 +25,7 @@ const DARK_TILE =
   `${API_BASE}/tiles/dark/{z}/{x}/{y}`;
 const ATTRIBUTION =
   process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ||
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 const EMOJI: Record<string, string> = {
   nazri: "🍲",

@@ -139,6 +139,10 @@ body {
 }
 
 /* Leaflet is styled to match the design system */
+.dark .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.9) saturate(0.8);
+}
+
 .leaflet-container {
   font-family: inherit;
   background: rgb(var(--surface-2));

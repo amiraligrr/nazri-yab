@@ -32,9 +32,10 @@ Config::init([
     'upload_dir'  => (string) Env::get('UPLOAD_DIR', 'storage/uploads'),
     'map_tiles'   => [
         'provider' => (string) Env::get('MAP_TILE_PROVIDER', 'carto'),
+        'cache_version' => (string) Env::get('MAP_TILE_CACHE_VERSION', '2'),
         'mapir_key'=> (string) Env::get('MAPIR_API_KEY', ''),
-        'light' => (string) Env::get('MAP_TILE_UPSTREAM_LIGHT', 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'),
-        'dark'  => (string) Env::get('MAP_TILE_UPSTREAM_DARK', 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'),
+        'light' => (string) Env::get('MAP_TILE_UPSTREAM_LIGHT', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'dark'  => (string) Env::get('MAP_TILE_UPSTREAM_DARK', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
     ],
     'myket'       => [
         'enabled'      => filter_var(Env::get('MYKET_ENABLED', 'false'), FILTER_VALIDATE_BOOL),

@@ -170,6 +170,8 @@ cd android && ./gradlew :app:assembleMyketDebug :app:assembleBazaarDebug
 
 راهنمای پرداخت و تست خرید: [docs/PAYMENTS.md](docs/PAYMENTS.md)
 
+اسکرین‌شات‌های فروشگاه مایکت: [screenshots/README.md](screenshots/README.md)
+
 ---
 
 ## استقرار

@@ -17,7 +17,7 @@
 - [x] پرداخت بازار (OAuth + API رسمی) کدنویسی‌شده؛ منتظر credential و محصولات
 - [x] تبلیغات با رویداد نمایش/کلیک و آمار
 - [x] Rate limit، Idempotency، Audit Log، System Log
-- [x] پروکسی و کش تایل نقشه (رفع مسدودی CARTO/OSM در ایران)
+- [x] پروکسی و کش تایل نقشه با OpenStreetMap (بدون نیاز به کلید)
 
 ### Frontend
 - [x] Design System اختصاصی (RTL، Dark/Light، Vazirmatn)

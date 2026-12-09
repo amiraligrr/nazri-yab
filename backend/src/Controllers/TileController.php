@@ -32,7 +32,8 @@ final class TileController
             throw new HttpException(404, 'TILE_NOT_FOUND', 'مختصات تایل معتبر نیست.');
         }
 
-        $directory = NAZRIYAB_BACKEND . '/storage/tiles/' . $style . '/' . $z . '/' . $x;
+        $version = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) Config::get('map_tiles.cache_version', '2'));
+        $directory = NAZRIYAB_BACKEND . '/storage/tiles/' . $version . '/' . $style . '/' . $z . '/' . $x;
         $file = $directory . '/' . $y . '.png';
 
         if (!is_file($file)) {

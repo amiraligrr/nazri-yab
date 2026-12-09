@@ -88,7 +88,7 @@ fun MapScreen(onOpenReport: (String) -> Unit, onSubmit: () -> Unit) {
             19,
             256,
             ".png",
-            arrayOf("https://nazriyab.amiraligrr.ir/api/v1/tiles/${if (dark) "dark" else "light"}"),
+            arrayOf("https://nazriyab.amiraligrr.ir/api/v1/tiles/${if (dark) "dark" else "light"}/"),
         )
     }
 
@@ -126,6 +126,7 @@ fun MapScreen(onOpenReport: (String) -> Unit, onSubmit: () -> Unit) {
                 position = GeoPoint(report.latitude, report.longitude)
                 title = report.title
                 snippet = "${report.menu} · ${report.distanceKm?.let { "${faNum(it)} کیلومتر" } ?: ""}"
+                icon = ContextCompat.getDrawable(context, ir.nazriyab.app.R.drawable.ic_marker)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 setOnMarkerClickListener { _, _ ->
                     selected = report

@@ -18,7 +18,10 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        buildConfigField("String", "API_BASE_URL", "\"https://nazriyab.amiraligrr.ir/api/v1/\"")
+        val apiBaseUrl = (project.findProperty("API_BASE_URL") as String?)
+            ?: System.getenv("API_BASE_URL")
+            ?: "https://nazriyab.amiraligrr.ir/api/v1/"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         buildConfigField("String", "MYKET_PUBLIC_KEY", "\"$myketPublicKey\"")
         buildConfigField("String", "WEBSITE_URL", "\"https://nazriyab.amiraligrr.ir\"")
     }
