@@ -5,6 +5,7 @@ import type { Map as LeafletMap, LayerGroup, Marker, TileLayer } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { ReportType } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { API_BASE } from "@/lib/api";
 
 export interface MapPoint {
   id: string;
@@ -18,10 +19,10 @@ export interface MapPoint {
 
 const LIGHT_TILE =
   process.env.NEXT_PUBLIC_MAP_TILE_LIGHT ||
-  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  `${API_BASE}/tiles/light/{z}/{x}/{y}`;
 const DARK_TILE =
   process.env.NEXT_PUBLIC_MAP_TILE_DARK ||
-  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+  `${API_BASE}/tiles/dark/{z}/{x}/{y}`;
 const ATTRIBUTION =
   process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ||
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';

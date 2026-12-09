@@ -1,0 +1,30 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve dotfiles
+    RewriteRule (^|/)\.(?!well-known) - [F]
+
+    # Existing static files/directories win
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Client-side routes fall back to the exported home page
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "geolocation=(self)"
+</IfModule>
+
+<FilesMatch "\.(env|ini|log|sql|md|lock)$">
+    Require all denied
+</FilesMatch>
+
+AddDefaultCharset UTF-8

@@ -1,0 +1,2 @@
+# Defense in depth: the backend source must never be served directly.
+Require all denied

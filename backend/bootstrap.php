@@ -30,6 +30,10 @@ Config::init([
     'cors'        => array_values(array_filter(array_map('trim', explode(',', (string) Env::get('CORS_ALLOWED_ORIGINS', ''))))),
     'upload_max_mb' => (int) Env::get('UPLOAD_MAX_MB', '5'),
     'upload_dir'  => (string) Env::get('UPLOAD_DIR', 'storage/uploads'),
+    'map_tiles'   => [
+        'light' => (string) Env::get('MAP_TILE_UPSTREAM_LIGHT', 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'),
+        'dark'  => (string) Env::get('MAP_TILE_UPSTREAM_DARK', 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'),
+    ],
     'myket'       => [
         'enabled'      => filter_var(Env::get('MYKET_ENABLED', 'false'), FILTER_VALIDATE_BOOL),
         'package_name' => (string) Env::get('MYKET_PACKAGE_NAME', ''),

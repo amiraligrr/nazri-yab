@@ -440,7 +440,7 @@ export default function ReportDetailPage() {
                 ثبت گزارش
               </Button>
             ) : (
-              <ButtonLink href="/app/onboarding">ساخت پروفایل</ButtonLink>
+              <ButtonLink href="/onboarding">ساخت پروفایل</ButtonLink>
             )}
           </>
         }

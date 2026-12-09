@@ -1,0 +1,17 @@
+# Base image with PHP extensions required by NazriYab.
+# Build once:  docker build -f docker/php/Dockerfile.base -t nazriyab/php-base:8.2 .
+# On networks with restricted DNS, the extensions are also installed by
+# docker/php/base-install.sh inside a running container (see README).
+FROM docker.arvancloud.ir/library/php:8.2-apache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev unzip curl \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd intl opcache \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sS https://getcomposer.org/installer -o /tmp/composer-setup.php \
+    && php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer \
+    && rm /tmp/composer-setup.php

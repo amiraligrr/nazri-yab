@@ -53,10 +53,17 @@ final class Router
 
     public function dispatch(Request $request): Response
     {
+        $path = $request->path;
+        if ($path === '/api/v1') {
+            $path = '/';
+        } elseif (str_starts_with($path, '/api/v1/')) {
+            $path = substr($path, 7);
+        }
+
         $allowed = [];
 
         foreach ($this->routes as $route) {
-            if (preg_match($route['regex'], $request->path, $matches) !== 1) {
+            if (preg_match($route['regex'], $path, $matches) !== 1) {
                 continue;
             }
 

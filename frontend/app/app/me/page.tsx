@@ -68,7 +68,7 @@ export default function AccountPage() {
     const token = Boolean(getUserToken());
     setLoggedIn(token);
     setChecked(true);
-    if (!token) router.replace("/app/onboarding");
+    if (!token) router.replace("/onboarding");
   }, [router]);
 
   useEffect(() => {
@@ -154,7 +154,7 @@ export default function AccountPage() {
     return (
       <div className="container-page py-16 text-center">
         <Alert variant="warning">برای دیدن حساب کاربری باید پروفایل بسازی.</Alert>
-        <ButtonLink href="/app/onboarding" className="mt-4">
+        <ButtonLink href="/onboarding" className="mt-4">
           ساخت پروفایل
         </ButtonLink>
       </div>

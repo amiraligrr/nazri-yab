@@ -298,7 +298,7 @@ export default function SupportPage() {
             {!loggedIn ? (
               <p className="text-[10px] text-muted">
                 بدون حساب هم می‌توانی پیام بدهی؛ برای پیگیری تاریخچه،{" "}
-                <Link href="/app/onboarding" className="font-bold text-brand">
+                <Link href="/onboarding" className="font-bold text-brand">
                   پروفایل بساز
                 </Link>
                 .
@@ -315,7 +315,7 @@ export default function SupportPage() {
               title="برای دیدن تاریخچه وارد شو"
               description="با ساخت پروفایل، پاسخ‌های پشتیبانی را همین‌جا می‌بینی."
               actionLabel="ساخت پروفایل"
-              actionHref="/app/onboarding"
+              actionHref="/onboarding"
               className="mt-3 border-0 bg-transparent py-8"
             />
           ) : (messages ?? []).length === 0 ? (

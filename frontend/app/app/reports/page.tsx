@@ -34,7 +34,7 @@ export default function MyReportsPage() {
     const token = Boolean(getUserToken());
     setLoggedIn(token);
     setChecked(true);
-    if (!token) router.replace("/app/onboarding");
+    if (!token) router.replace("/onboarding");
   }, [router]);
 
   const { data: me } = useApi<{ user: User; summary: { reports: Record<string, number> } }>(loggedIn ? "/users/me" : null);
@@ -173,7 +173,7 @@ export default function MyReportsPage() {
         <div className="mt-6">
           <Alert variant="warning">
             برای دیدن گزارش‌هایت ابتدا پروفایل بساز.
-            <Link href="/app/onboarding" className="mr-1 font-bold text-brand">
+            <Link href="/onboarding" className="mr-1 font-bold text-brand">
               ساخت پروفایل
             </Link>
           </Alert>

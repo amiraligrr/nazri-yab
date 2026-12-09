@@ -255,7 +255,7 @@ export default function NewReportPage() {
           ثبت گزارش نیاز به حساب دارد تا بتوانی وضعیت بررسی و تاریخچه‌اش را ببینی. ساخت پروفایل کمتر از یک دقیقه است.
         </p>
         <div className="mt-6 flex gap-2">
-          <Button onClick={() => router.push("/app/onboarding")}>ساخت پروفایل</Button>
+          <Button onClick={() => router.push("/onboarding")}>ساخت پروفایل</Button>
           <Button variant="outline" onClick={() => router.push("/app")}>
             بازگشت
           </Button>

@@ -130,7 +130,7 @@ export function SiteHeader({ mode = "site" }: { mode?: "site" | "app" }) {
               {initials(user.first_name, user.last_name)}
             </Link>
           ) : mounted ? (
-            <ButtonLink href="/app/onboarding" variant="outline" size="sm" className="hidden md:inline-flex">
+            <ButtonLink href="/onboarding" variant="outline" size="sm" className="hidden md:inline-flex">
               <UserRound className="h-4 w-4" />
               شروع
             </ButtonLink>
