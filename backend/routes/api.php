@@ -10,6 +10,7 @@ use NazriYab\Controllers\ReportController;
 use NazriYab\Controllers\SupportController;
 use NazriYab\Controllers\TileController;
 use NazriYab\Controllers\PaymentController;
+use NazriYab\Controllers\SitemapController;
 use NazriYab\Controllers\Admin\AdminAdController;
 use NazriYab\Controllers\Admin\AdminAuditController;
 use NazriYab\Controllers\Admin\AdminAuthController;
@@ -53,6 +54,7 @@ return static function (Router $router): void {
     $router->get('/reports/{public_id}/images/{image_id}', [ReportController::class, 'image'], [OptionalAuthMiddleware::class]);
 
     $router->get('/tiles/{style}/{z}/{x}/{y}', [TileController::class, 'show']);
+    $router->get('/sitemap.xml', [SitemapController::class, 'index']);
 
     $router->get('/ads', [AdvertisementController::class, 'index']);
     $router->get('/ads/{id}/image', [AdvertisementController::class, 'image']);

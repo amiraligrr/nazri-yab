@@ -66,23 +66,23 @@ export default function ReportDetailPage() {
     const description = `نذری ${report.menu} در ${report.city.name}، ${report.address}؛ ساعت فعالیت ${formatTime(report.starts_at)} تا ${formatTime(report.ends_at)}. اطلاعات از نذری‌یاب.`;
     const previousTitle = document.title;
 
-    function setMeta(selector: string, attribute: string, value: string) {
+    function setMeta(attribute: "name" | "property", key: string, value: string) {
+      const selector = `meta[${attribute}="${key}"]`;
       let element = document.head.querySelector<HTMLMetaElement>(selector);
       if (!element) {
         element = document.createElement("meta");
-        const [key, name] = selector.replace(/[\[\]"]/g, "").split("=");
-        element.setAttribute(key, name);
+        element.setAttribute(attribute, key);
         document.head.appendChild(element);
       }
-      element.setAttribute(attribute, value);
+      element.setAttribute("content", value);
     }
 
     document.title = `${report.title} | ${report.city.name} | نذری‌یاب`;
-    setMeta('meta[name="description"]', "content", description);
-    setMeta('meta[property="og:title"]', "content", report.title);
-    setMeta('meta[property="og:description"]', "content", description);
-    setMeta('meta[property="og:url"]', "content", canonical);
-    if (report.images.length > 0) setMeta('meta[property="og:image"]', "content", report.images[0].url);
+    setMeta("name", "description", description);
+    setMeta("property", "og:title", report.title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:url", canonical);
+    if (report.images.length > 0) setMeta("property", "og:image", report.images[0].url);
 
     let canonicalElement = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalElement) {

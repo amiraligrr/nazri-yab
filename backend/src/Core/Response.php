@@ -63,6 +63,11 @@ final class Response
         return new self(204);
     }
 
+    public static function xml(string $body, int $status = 200): self
+    {
+        return new self($status, ['Content-Type' => 'application/xml; charset=utf-8'], $body);
+    }
+
     /**
      * @param array<int, array<int, mixed>> $rows
      */
