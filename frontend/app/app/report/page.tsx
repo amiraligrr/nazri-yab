@@ -47,8 +47,82 @@ export default function ReportDetailPage() {
     setLoggedIn(Boolean(getUserToken()));
   }, []);
 
+
   const path = publicId ? (mine ? `/users/me/reports/${publicId}` : `/reports/${publicId}`) : null;
   const { data: report, loading, error, reload } = useApi<ReportDetail>(path, { auth: mine ? "user" : "none" });
+
+  useEffect(() => {
+    if (!report) return;
+    const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://nazriyab.amiraligrr.ir").replace(/\/$/, "");
+    const canonical = `${site}/app/report?id=${report.public_id}`;
+    const description = `نذری ${report.menu} در ${report.city.name}، ${report.address}؛ ساعت فعالیت ${formatTime(report.starts_at)} تا ${formatTime(report.ends_at)}. اطلاعات از نذری‌یاب.`;
+    const previousTitle = document.title;
+
+    function setMeta(selector: string, attribute: string, value: string) {
+      let element = document.head.querySelector<HTMLMetaElement>(selector);
+      if (!element) {
+        element = document.createElement("meta");
+        const [key, name] = selector.replace(/[\[\]"]/g, "").split("=");
+        element.setAttribute(key, name);
+        document.head.appendChild(element);
+      }
+      element.setAttribute(attribute, value);
+    }
+
+    document.title = `${report.title} | ${report.city.name} | نذری‌یاب`;
+    setMeta('meta[name="description"]', "content", description);
+    setMeta('meta[property="og:title"]', "content", report.title);
+    setMeta('meta[property="og:description"]', "content", description);
+    setMeta('meta[property="og:url"]', "content", canonical);
+    if (report.images.length > 0) setMeta('meta[property="og:image"]', "content", report.images[0].url);
+
+    let canonicalElement = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalElement) {
+      canonicalElement = document.createElement("link");
+      canonicalElement.rel = "canonical";
+      document.head.appendChild(canonicalElement);
+    }
+    canonicalElement.href = canonical;
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "FoodEstablishment",
+      name: report.title,
+      description,
+      url: canonical,
+      image: report.images[0]?.url ?? `${site}/og-image.png`,
+      servesCuisine: report.menu,
+      isAccessibleForFree: true,
+      publicAccess: true,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: report.address,
+        addressLocality: report.city.name,
+        addressRegion: report.province.name,
+        addressCountry: "IR",
+      },
+      geo: { "@type": "GeoCoordinates", latitude: report.latitude, longitude: report.longitude },
+      isPartOf: { "@type": "WebSite", name: "نذری‌یاب", url: site },
+      breadcrumb: {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "نذری‌یاب", item: site },
+          { "@type": "ListItem", position: 2, name: "نذری‌های نزدیک", item: `${site}/app/` },
+          { "@type": "ListItem", position: 3, name: report.title, item: canonical },
+        ],
+      },
+    };
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "nazri-report-schema";
+    script.textContent = JSON.stringify(schema);
+    document.head.appendChild(script);
+
+    return () => {
+      document.title = previousTitle;
+      script.remove();
+    };
+  }, [report]);
 
   const { data: nearby } = useApi<ReportSummary[]>(
     report ? `/reports?lat=${report.latitude}&lng=${report.longitude}&radius_km=3&per_page=3` : null,

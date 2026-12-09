@@ -18,6 +18,7 @@ data class PurchaseOutcome(
 )
 
 interface StorePaymentGateway {
+    suspend fun pendingPurchases(): List<StorePurchase>
     suspend fun purchase(productId: String): PurchaseOutcome
     suspend fun consume(purchase: StorePurchase)
     fun close()

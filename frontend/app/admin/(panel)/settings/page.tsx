@@ -33,6 +33,11 @@ interface GeoCity {
   is_active: number;
 }
 
+interface PaymentStatus {
+  myket: { enabled: boolean; configured: boolean; ready: boolean; products: number; missing: string[] };
+  bazaar: { enabled: boolean; configured: boolean; ready: boolean; products: number; missing: string[] };
+}
+
 interface Product {
   id: number;
   store: "myket" | "bazaar";
@@ -68,6 +73,7 @@ export default function AdminSettingsPage() {
   const [cityForm, setCityForm] = useState({ province_id: "", name: "", slug: "", latitude: "", longitude: "" });
 
   const { data: products, reload: reloadProducts } = useAdminApi<Product[]>(tab === "products" ? "/admin/donation-products" : null);
+  const { data: paymentStatus, reload: reloadPaymentStatus } = useAdminApi<PaymentStatus>(tab === "products" ? "/admin/payments/status" : null);
   const [productModal, setProductModal] = useState<Product | null | undefined>(undefined);
   const [productForm, setProductForm] = useState({ store: "myket", product_id: "", title: "", amount_toman: "", sort_order: "0" });
 
@@ -438,9 +444,41 @@ export default function AdminSettingsPage() {
       ) : null}
 
       {tab === "products" ? (
+        <div className="space-y-4">
+          <Panel title="آمادگی پرداخت" description="وضعیت واقعی پیکربندی و محصولات هر فروشگاه">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["myket", "bazaar"] as const).map((key) => {
+                const item = paymentStatus?.[key];
+                return (
+                  <div key={key} className="rounded-2xl border border-line/60 p-3.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[12px] font-bold">{key === "myket" ? "مایکت" : "بازار"}</p>
+                      <span className={`rounded-full px-2 py-0.5 text-[8px] font-bold ${item?.ready ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"}`}>
+                        {item?.ready ? "آماده" : "ناقص"}
+                      </span>
+                    </div>
+                    <div className="mt-2 space-y-1 text-[10px] text-muted">
+                      <p>فعال‌سازی: {item?.enabled ? "بله" : "خیر"}</p>
+                      <p>پیکربندی کلید/OAuth: {item?.configured ? "بله" : "خیر"}</p>
+                      <p>محصولات فعال: {faNum(item?.products ?? 0)}</p>
+                    </div>
+                    {!item?.ready && item?.missing?.length ? (
+                      <p className="mt-2 rounded-lg bg-surface-2/60 px-2 py-1.5 font-mono text-[8px] text-muted" dir="ltr">
+                        {item.missing.join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            <button type="button" onClick={reloadPaymentStatus} className="mt-3 text-[9px] font-bold text-brand">
+              بررسی مجدد وضعیت
+            </button>
+          </Panel>
+
         <Panel
-          title="محصولات حمایت مایکت"
-          description="شناسه محصول باید دقیقاً با شناسه ساخته‌شده در کنسول مایکت یکی باشد."
+          title="محصولات حمایت"
+          description="شناسه محصول باید دقیقاً با شناسه ساخته‌شده در کنسول فروشگاه یکی باشد."
           actions={<Button size="sm" variant="outline" onClick={() => openProduct()}><Plus className="h-3 w-3" /> محصول</Button>}
         >
           <div className="space-y-2">
@@ -469,6 +507,7 @@ export default function AdminSettingsPage() {
             ) : null}
           </div>
         </Panel>
+        </div>
       ) : null}
 
       <Modal

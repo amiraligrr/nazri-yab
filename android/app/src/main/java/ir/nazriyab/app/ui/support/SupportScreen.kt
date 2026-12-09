@@ -88,7 +88,43 @@ fun SupportScreen() {
         loading = false
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    suspend fun recoverPending() {
+        val manager = gateway ?: return
+        val pending = runCatching { manager.pendingPurchases() }.getOrDefault(emptyList())
+        if (pending.isEmpty()) return
+
+        var recovered = 0
+        for (purchase in pending) {
+            val product = products.firstOrNull { it.productId == purchase.productId } ?: continue
+            val outcome = runCatching {
+                Repo.verifyDonation(
+                    VerifyDonationRequest(
+                        store = BuildConfig.STORE,
+                        productId = product.productId,
+                        purchaseToken = purchase.token,
+                        originalJson = purchase.originalJson,
+                        signature = purchase.signature,
+                        showName = false,
+                        showAmount = false,
+                        displayName = null,
+                    ),
+                )
+            }
+            if (outcome.isSuccess) {
+                runCatching { manager.consume(purchase) }
+                recovered++
+            }
+        }
+        if (recovered > 0) {
+            message = "خرید قبلی بازیابی و ثبت شد. ممنون از حمایتت."
+            refresh()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        refresh()
+        runCatching { recoverPending() }
+    }
     DisposableEffect(Unit) {
         onDispose { gateway?.close() }
     }

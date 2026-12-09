@@ -98,7 +98,14 @@ final class DonationService
                 throw new HttpException(409, 'PURCHASE_TOKEN_USED', 'این خرید قبلاً ثبت شده است.');
             }
 
-            return Presenter::donation($existing) + ['duplicate' => true];
+            if ($existing['status'] === 'verified') {
+                return Presenter::donation($existing) + ['duplicate' => true];
+            }
+
+            // A previous verification may have failed due to a temporary store
+            // outage. The same token is allowed to be verified again; the
+            // failed record is removed only for the owning user.
+            Db::run('DELETE FROM donations WHERE id = ? AND status = ?', [$existing['id'], $existing['status']]);
         }
 
         $verificationMethod = $store === 'myket' ? 'rsa_signature' : 'server_api';

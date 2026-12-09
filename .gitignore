@@ -55,3 +55,6 @@ frontend/.env.local
 
 # Cached map tiles (generated at runtime)
 backend/storage/tiles/
+
+# Icon source (generated assets are committed under frontend/public and android res)
+icone

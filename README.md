@@ -166,7 +166,9 @@ cd android && ./gradlew :app:assembleMyketDebug :app:assembleBazaarDebug
 - مسیرهای مدیر جدا، نشست کوتاه‌تر، Rate Limit و Audit Log.
 - هدرهای امنیتی، CORS محدود، پنهان‌سازی `.env` و `_backend` در Apache.
 
-جزئیات: [SECURITY.md](SECURITY.md)
+جزئیات امنیت: [SECURITY.md](SECURITY.md)
+
+راهنمای پرداخت و تست خرید: [docs/PAYMENTS.md](docs/PAYMENTS.md)
 
 ---
 

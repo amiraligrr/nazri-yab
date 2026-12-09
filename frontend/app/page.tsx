@@ -8,10 +8,33 @@ import { SupportSection } from "@/components/landing/support-section";
 import { DownloadSection } from "@/components/landing/download-section";
 import { FAQ } from "@/components/landing/faq";
 import { AdBanner } from "@/components/landing/ad-banner";
+import { faqs } from "@/lib/faq-data";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "نذری‌یاب | پیدا کردن نذری و موکب نزدیک شما روی نقشه",
+  description:
+    "با نذری‌یاب نذری نزدیک خودت را پیدا کن: نقشه موکب‌ها، ایستگاه‌های صلواتی و محل‌های توزیع غذای نذری در تهران و سراسر ایران. گزارش‌های مردمی و بررسی‌شده.",
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((item) => ({
+              "@type": "Question",
+              name: item.q,
+              acceptedAnswer: { "@type": "Answer", text: item.a },
+            })),
+          }),
+        }}
+      />
       <SiteHeader />
       <main>
         <LandingHero />

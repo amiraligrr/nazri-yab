@@ -9,6 +9,7 @@ use NazriYab\Controllers\PublicController;
 use NazriYab\Controllers\ReportController;
 use NazriYab\Controllers\SupportController;
 use NazriYab\Controllers\TileController;
+use NazriYab\Controllers\PaymentController;
 use NazriYab\Controllers\Admin\AdminAdController;
 use NazriYab\Controllers\Admin\AdminAuditController;
 use NazriYab\Controllers\Admin\AdminAuthController;
@@ -43,6 +44,7 @@ return static function (Router $router): void {
     $router->get('/cities', [PublicController::class, 'cities']);
     $router->get('/legal/{type}', [PublicController::class, 'legal']);
     $router->get('/donation-products', [PublicController::class, 'donationProducts']);
+    $router->get('/payments/status', [PaymentController::class, 'status']);
     $router->get('/supporters', [PublicController::class, 'supporters']);
 
     $router->get('/reports', [ReportController::class, 'index']);
@@ -127,6 +129,7 @@ return static function (Router $router): void {
 
     $admin = static fn (array $handler, array $extra = []): array => array_merge([AdminMiddleware::class], $extra);
 
+    $router->get('/admin/payments/status', [\NazriYab\Controllers\Admin\AdminPaymentController::class, 'status'], $admin([]));
     $router->get('/admin/dashboard', [AdminDashboardController::class, 'dashboard'], $admin([]));
     $router->get('/admin/analytics', [AdminDashboardController::class, 'analytics'], $admin([]));
     $router->get('/admin/system/health', [AdminDashboardController::class, 'health'], $admin([]));

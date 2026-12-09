@@ -1,0 +1,23 @@
+{
+  "name": "نذری‌یاب",
+  "short_name": "نذری‌یاب",
+  "description": "نذری نزدیک تو، با کمک مردم — نقشه محل‌های توزیع نذری، موکب و ایستگاه صلواتی",
+  "lang": "fa-IR",
+  "dir": "rtl",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6ee",
+  "theme_color": "#115e59",
+  "categories": ["food", "navigation", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "نقشه نذری‌ها", "url": "/app/map/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "ثبت نذری", "url": "/app/reports/new/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

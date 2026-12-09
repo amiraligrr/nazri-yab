@@ -31,6 +31,19 @@ class StorePaymentGatewayImpl(private val activity: Activity) : StorePaymentGate
         }
     }
 
+    override suspend fun pendingPurchases(): List<StorePurchase> {
+        connect()
+        val items = suspendCancellableCoroutine { continuation ->
+            payment.getPurchasedProducts {
+                querySucceed { continuation.resume(it) }
+                queryFailed { continuation.resume(emptyList()) }
+            }
+        }
+        return items.map { info ->
+            StorePurchase("bazaar", info.productId, info.purchaseToken, info.originalJson, info.dataSignature)
+        }
+    }
+
     override suspend fun purchase(productId: String): PurchaseOutcome {
         return try {
             connect()

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /app/me/
+Disallow: /app/reports/
+
+Sitemap: https://nazriyab.amiraligrr.ir/sitemap.xml

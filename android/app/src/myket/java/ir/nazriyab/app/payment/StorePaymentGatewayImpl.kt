@@ -16,6 +16,7 @@ import kotlin.coroutines.resumeWithException
 class StorePaymentGatewayImpl(private val activity: Activity) : StorePaymentGateway {
     private var helper: IabHelper? = null
     private var lastPurchase: Purchase? = null
+    private val purchasesByToken = mutableMapOf<String, Purchase>()
 
     private suspend fun ensureHelper(): IabHelper {
         helper?.let { return it }
@@ -44,6 +45,7 @@ class StorePaymentGatewayImpl(private val activity: Activity) : StorePaymentGate
                     { result, info ->
                         if (result.isSuccess && info != null) {
                             lastPurchase = info
+                            purchasesByToken[info.token] = info
                             continuation.resume(info)
                         } else {
                             continuation.resumeWithException(IllegalStateException(result.message ?: "خرید انجام نشد."))
@@ -67,8 +69,26 @@ class StorePaymentGatewayImpl(private val activity: Activity) : StorePaymentGate
         }
     }
 
+    override suspend fun pendingPurchases(): List<StorePurchase> {
+        if (BuildConfig.MYKET_PUBLIC_KEY.isBlank()) return emptyList()
+        val instance = runCatching { ensureHelper() }.getOrNull() ?: return emptyList()
+        val purchases = suspendCancellableCoroutine { continuation ->
+            instance.queryInventoryAsync(false, null) { result, inventory ->
+                if (result.isSuccess && inventory != null) {
+                    continuation.resume(inventory.allPurchases ?: emptyList())
+                } else {
+                    continuation.resume(emptyList())
+                }
+            }
+        }
+        return purchases.map { item ->
+            purchasesByToken[item.token] = item
+            StorePurchase("myket", item.sku, item.token, item.originalJson, item.signature)
+        }
+    }
+
     override suspend fun consume(purchase: StorePurchase) {
-        val current = lastPurchase ?: return
+        val current = purchasesByToken[purchase.token] ?: lastPurchase ?: return
         val instance = helper ?: return
         suspendCancellableCoroutine { continuation ->
             instance.consumeAsync(current) { _, _ -> continuation.resume(Unit) }
