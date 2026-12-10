@@ -56,7 +56,8 @@
 - [x] `MYKET_PUBLIC_KEY` ثبت و محصولات مایکت ساخته شدند
 - [ ] تست خرید واقعی مایکت روی دستگاه
 - [ ] `BAZAAR_CLIENT_ID/SECRET/REFRESH_TOKEN` (محصولات در پنل ثبت شده‌اند)
-- [ ] Keystore امضای نهایی APK
+- [x] Keystore Release (RSA 4096) و APKهای امضاشده مایکت/بازار
+- [ ] بکاپ آفلاین Keystore توسط مالک پروژه
 - [ ] آیکون/اسکرین‌شات فروشگاه‌ها
 - [ ] Backup زمان‌بندی‌شده روی هاست
 - [ ] تغییر رمز اولیه مدیر و Rotate کردن credentialهای FTP/DB

@@ -58,3 +58,11 @@ backend/storage/tiles/
 
 # Icon source (generated assets are committed under frontend/public and android res)
 icone
+
+# Release signing (never commit)
+android/keystore.properties
+android/keystore/
+
+# Release artifacts (built locally, not committed)
+/release/
+screenshots/*Copy*.png
